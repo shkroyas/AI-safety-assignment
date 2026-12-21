@@ -28,6 +28,9 @@ ml = [
     "sentencepiece>=0.2",
     "transformers>=4.44",
 ]
+ui = [
+    "streamlit>=1.40",
+]
 pii = [
     "en-core-web-sm",
     "presidio-analyzer>=2.2",

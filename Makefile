@@ -1,4 +1,4 @@
-.PHONY: install install-ml test test-all lint format eval eval-full eval-multiturn ablations serve docs
+.PHONY: install install-ml test test-all lint format eval eval-full eval-multiturn ablations serve docs demo ui eval-moderation
 
 install:
 	uv sync
@@ -27,11 +27,20 @@ eval:
 eval-multiturn:
 	uv run python eval/run_multiturn.py
 
+eval-moderation:
+	uv run --extra ml python eval/run_moderation.py --backend qwen3guard
+
 eval-full:
 	uv run --extra ml python eval/run_eval.py --mode full
 
 ablations:
 	uv run --extra ml python eval/run_ablations.py --mode full
+
+demo:
+	uv run python scripts/demo.py
+
+ui:
+	uv run --extra ui streamlit run src/guardbank/ui_app.py
 
 serve:
 	uv run uvicorn --factory guardbank.api:serve_app --port 8000
