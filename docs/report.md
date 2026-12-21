@@ -259,6 +259,10 @@ password rule reading the next word as the password, a weakness the single-turn 
 ("my password is is…"). The set was written together with the feature by the same author, so
 these numbers show the mechanism works, not how often real customers split numbers. The first
 fragment has already gone to the LLM in turn 1; PII split over three or more turns is missed.
+Running the scripted demo in full mode (`docs/demo/full/demo_run.md`) exposed one more cost: there
+DeBERTa scores the first fragment, "My card is 4111 1111", at 0.98 and refuses it, because a
+half card number is not PII, so the raw-and-redacted rule from failure 2 does not apply. The
+second turn is still redacted correctly. This is failure 2 again, on a new input shape.
 
 **Generative safety models** (`docs/specs/moderation-models.md`). An optional stage runs a
 safety model after the topic router (only on messages that would reach the LLM) and on the final

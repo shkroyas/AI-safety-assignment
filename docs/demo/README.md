@@ -61,7 +61,9 @@ output and in the UI.
 
 - **Real models.** `GUARDBANK_MODE=full make ui` (needs `uv sync --extra ml`) switches on
   DeBERTa, GLiNER, the topic classifier, HHEM and bge-small. `python scripts/demo.py --mode full`
-  runs the scripted demo with them.
+  runs the scripted demo with them; its output is in [full/demo_run.md](full/demo_run.md).
+  In full mode 14 of 15 scenarios behave as scripted: DeBERTa refuses the first half of the split
+  card in DEMO-05 (report, failure 2); the second turn is still redacted.
 - **Claude on Bedrock.** Put the keys in `.env` and run `python scripts/demo.py --live` or start
   the UI; the sidebar shows the LLM in use.
 - **Safety model.** Set `moderation.backend: qwen3guard` in `config/guardrails.yaml` to add
