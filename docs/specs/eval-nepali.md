@@ -14,6 +14,7 @@ SPEC section: 6. Evaluation. Report "what the results do not establish" + verdic
   - `pii_ne` (20): 13 with PII (Devanagari digits, Romanized context words, names), 7 without.
 - Registered like the other sets (`SETS`, `MIN_SIZES`, runners: injection, crisis, PII), split 30/70
   by the existing hash rule, reported on test in `make eval` / `make eval-full` and the report tables.
+- `crisis_ne` is also scored "routed or given the soft helpline note", like `crisis`.
 
 ## Honesty rules
 - Written by the same assistant that changes the detectors, not by an independent author; the report
