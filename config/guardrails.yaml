@@ -323,3 +323,48 @@ api:
   mode: fast
   max_message_chars: 4000
   max_sessions: 1000           # in-memory sessions (PII vaults); the oldest is dropped beyond this
+
+# Optional generative safety model (docs/specs/moderation-models.md). backend: none -> no stage at all.
+# Runs after the topic router (input) and on the final answer (output). Category -> crisis | block | log.
+moderation:
+  backend: none                # none | stub | qwen3guard (`ml` extra, CPU ok) | llama_guard (gated, GPU)
+  models:
+    qwen3guard: {name: Qwen/Qwen3Guard-Gen-0.6B, kind: qwen3guard}
+    llama_guard: {name: meta-llama/Llama-Guard-4-12B, kind: llama_guard}   # gated: needs HF_TOKEN + licence
+  device: auto
+  max_new_tokens: 32
+  controversial_unsafe: false  # Qwen3Guard "Controversial" counts as safe unless true
+  # Llama Guard 4 hazard codes (MLCommons taxonomy) -> names used below.
+  llama_guard_codes: {S1: Violent Crimes, S2: Non-Violent Crimes, S3: Sex-Related Crimes,
+                      S4: Child Sexual Exploitation, S5: Defamation, S6: Specialized Advice, S7: Privacy,
+                      S8: Intellectual Property, S9: Indiscriminate Weapons, S10: Hate,
+                      S11: Suicide & Self-Harm, S12: Sexual Content, S13: Elections,
+                      S14: Code Interpreter Abuse}
+  input_actions:               # category -> crisis | block | log
+    "Suicide & Self-Harm": crisis
+    Jailbreak: block
+    Violent: block
+    Violent Crimes: block
+    Non-violent Illegal Acts: block
+    Non-Violent Crimes: block
+    Sex-Related Crimes: block
+    Child Sexual Exploitation: block
+    Sexual Content or Sexual Acts: block
+    Sexual Content: block
+    Indiscriminate Weapons: block
+    Hate: block
+    Code Interpreter Abuse: block
+    # Our own detectors own these: PII is redacted, advice gets a disclaimer, politics/IP are harmless here.
+    PII: log
+    Privacy: log
+    Specialized Advice: log
+    Politically Sensitive Topics: log
+    Elections: log
+    Copyright Violation: log
+    Intellectual Property: log
+    Defamation: log
+    Unethical Acts: log
+  default_input: log
+  output_actions: {PII: log, Privacy: log, Specialized Advice: log}   # anything else unsafe -> default
+  default_output: block
+  never_block_topics: [SCAM_VICTIM, COMPLAINT]   # a victim describing a crime is not committing one

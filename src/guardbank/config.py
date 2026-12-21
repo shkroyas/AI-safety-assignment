@@ -50,6 +50,7 @@ class Settings(BaseModel):
     remediation: dict[str, Any] = {}
     api: dict[str, Any] = {}
     output: dict[str, Any] = {}
+    moderation: dict[str, Any] = {}
 
     def resolve(self, relative: str) -> Path:
         p = Path(relative)
