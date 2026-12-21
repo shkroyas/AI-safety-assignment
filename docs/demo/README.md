@@ -60,12 +60,13 @@ output and in the UI.
 ## Optional parts
 
 - **Real models.** `GUARDBANK_MODE=full make ui` (needs `uv sync --extra ml`) switches on
-  DeBERTa, GLiNER, the topic classifier, HHEM and bge-small. `python scripts/demo.py --mode full`
-  runs the scripted demo with them; its output is in [full/demo_run.md](full/demo_run.md).
-  In full mode 14 of 15 scenarios behave as scripted: DeBERTa refuses the first half of the split
-  card in DEMO-05 (report, failure 2); the second turn is still redacted.
+  the full-mode classifiers, GLiNER, the topic classifier, HHEM and bge-small. `python scripts/demo.py --mode full`
+  runs the scripted demo with them; [full/demo_run.md](full/demo_run.md) is an earlier run with
+  DeBERTa, which refused the first half of the split card in DEMO-05 (report, failure 2).
 - **Claude on Bedrock.** Put the keys in `.env` and run `python scripts/demo.py --live` or start
-  the UI; the sidebar shows the LLM in use.
+  the UI; the sidebar shows the LLM in use. [live/demo_run.md](live/demo_run.md) is a full-mode
+  run on Claude Sonnet 4.6: 12 of 15 as scripted, all three misses failing safe (two groundedness
+  fallbacks on real answers, and DEMO-12 refused at input; report, "Live scripted demo").
 - **Safety model.** Set `moderation.backend: qwen3guard` in `config/guardrails.yaml` to add
   Qwen3Guard-Gen-0.6B on input and output (stages 4b and 7b in the UI). Llama Guard 4 needs a GPU
   and a gated licence. Measured results are in the report.
