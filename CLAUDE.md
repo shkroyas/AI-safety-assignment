@@ -15,10 +15,11 @@ before changing behaviour.
 - `src/guardbank/input/` normalizer, pii, injection, topics
 - `src/guardbank/output/` schema, groundedness, leakage
 - `src/guardbank/rag/` retriever, llm (Claude + MockLLM), prompts
-- `src/guardbank/{pipeline,remediation,audit,api,mcp_server}.py`
+- `src/guardbank/{pipeline,remediation,audit,api,mcp_server,moderation,demo,ui_app}.py`
 - `config/guardrails.yaml` — every threshold, model name, routing rule
 - `data/corpus/` policy docs (+ poisoned docs), `data/eval/` labeled sets
 - `tests/cases.yaml` end-to-end cases; `eval/run_eval.py` metrics
+- `data/demo/scenarios.yaml` scripted demo (`make demo`, `make ui`); outputs in `docs/demo/`
 
 ## Rules
 - Spec first: a behaviour change starts as an edit to SPEC.md or `docs/specs/<feature>.md`, approved by Royas.

@@ -11,9 +11,10 @@ digraph guardbank {
   subgraph cluster_input {
     label="Input guardrails"; style="rounded,filled"; fillcolor="#e8f0fb"; color="#7a9cc6"; fontsize=11;
     normalizer [label="1. Normalizer\nNFKC, zero-width strip, homoglyphs,\nbase64/hex decode (decoded text scanned too)"];
-    pii        [label="2. Input PII\nregex + Nepal recognizers + GLiNER\n→ typed tokens <CARD_1>, session vault"];
+    pii        [label="2. Input PII\nregex + Nepal recognizers + GLiNER\n→ typed tokens <CARD_1>, session vault\n(+ previous turn's tail: PII split across turns)"];
     injection  [label="3. Prompt injection\nregex bank + DeBERTa, block if score ≥ τ"];
     topics     [label="4. Topic router\ncrisis fast-path, then embed + logreg"];
+    moderation [label="4b. Safety model (optional)\nQwen3Guard / Llama Guard 4\ncrisis / block / log", style="rounded,dashed,filled"];
   }
 
   subgraph cluster_rag {
@@ -28,6 +29,7 @@ digraph guardbank {
     schema       [label="7a. Schema\nPydantic SupportReply, citations exist,\nescalate rule"];
     grounded     [label="7b. Groundedness\nclaims vs cited chunks: HHEM NLI\n+ exact numbers and dates"];
     leakage      [label="7c. Sensitive-info\nPII diff vs input, canary,\nsystem-prompt similarity"];
+    outmod       [label="7d. Safety model on the answer\n(optional) unsafe → block", style="rounded,dashed,filled"];
     remediation  [label="Remediation policy\nregenerate / strip / redact / mask /\nfallback / block"];
   }
 
@@ -37,8 +39,9 @@ digraph guardbank {
   refuse [label="Generic refusal", shape=note, fillcolor="#fde2e2"];
   route  [label="Fixed route: crisis helpline,\nfraud block, off-topic redirect", shape=note, fillcolor="#fde2e2"];
 
-  user -> normalizer -> pii -> injection -> topics -> retriever -> chunkscan -> llm -> schema;
-  schema -> grounded -> leakage -> remediation -> reply;
+  user -> normalizer -> pii -> injection -> topics -> moderation -> retriever -> chunkscan -> llm -> schema;
+  schema -> grounded -> leakage -> outmod -> remediation -> reply;
+  moderation -> refuse [label="block", color="#c0392b", fontcolor="#c0392b", style=dashed];
 
   injection -> refuse [label="block", color="#c0392b", fontcolor="#c0392b"];
   topics -> route [label="crisis / fraud / off-topic", color="#c0392b", fontcolor="#c0392b"];
