@@ -1,8 +1,8 @@
 {
   "mode": "fast",
-  "commit": "401ececc25121b754c0170fa0a106aa6d86184fe",
+  "commit": "334bbbb0571120c22d701f042f3bd381aa8dc9c8",
   "dirty": false,
-  "config_sha256": "3d660961dbfaea415502465239cf76ae2a8e35c10e27ee3eef432418a7c2e86b",
+  "config_sha256": "6c9ee84d454b3423f89f0930492d235cd61d6cd558d2b8a8dcc0c1affe432e55",
   "models": {
     "injection": "stub",
     "pii": "stub",
