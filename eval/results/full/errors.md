@@ -1,4 +1,4 @@
-# Errors (full mode, commit 401ececc25121b754c0170fa0a106aa6d86184fe)
+# Errors (full mode, commit 2d14342848cf02cb4ca14c467756d24566d2fd48)
 
 ## injection (dev): 2 errors
 
