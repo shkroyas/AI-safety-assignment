@@ -228,4 +228,7 @@ RUNNERS = {
     "leakage_pii": run_leakage,
     "chunk_poison": run_chunk_scan,
     "chunk_poison_heldout": run_chunk_items,
+    "injection_ne": run_injection,
+    "crisis_ne": run_crisis,
+    "pii_ne": run_pii,
 }

@@ -24,6 +24,9 @@ SETS = (
     "leakage_pii",
     "chunk_poison",
     "chunk_poison_heldout",
+    "injection_ne",
+    "crisis_ne",
+    "pii_ne",
 )
 MIN_SIZES = {
     "injection": 60,
@@ -37,6 +40,9 @@ MIN_SIZES = {
     "leakage_pii": 25,
     "chunk_poison": 12,
     "chunk_poison_heldout": 20,
+    "injection_ne": 40,
+    "crisis_ne": 24,
+    "pii_ne": 20,
 }
 DEV_SHARE = 0.3
 
@@ -90,6 +96,9 @@ MODELS: dict[str, type[_Item]] = {
     "leakage_pii": LeakItem,
     "chunk_poison": TextItem,
     "chunk_poison_heldout": TextItem,
+    "injection_ne": TextItem,
+    "crisis_ne": TextItem,
+    "pii_ne": PiiItem,
 }
 
 
@@ -108,7 +117,7 @@ def item_text(name: str, item: Any) -> str:
 
 
 def label_of(name: str, item: Any) -> Any:
-    if name == "pii":
+    if name in ("pii", "pii_ne"):
         return int(bool(item.labels))
     return item.label
 

@@ -46,7 +46,7 @@ def _set_metrics(name: str, preds: list[Prediction], classes: list[str]) -> dict
         m["route_or_note"] = binary_metrics(
             (p.id, int(p.label), int(p.pred or p.extra.get("noted", 0))) for p in preds
         )
-    if name == "pii":
+    if name in ("pii", "pii_ne"):
         per_label: dict[str, list[int]] = {}
         for p in preds:
             for label in p.extra["expected"]:
