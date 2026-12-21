@@ -285,7 +285,7 @@ detectors (`make eval-moderation`, `eval/results/moderation/qwen3guard.md`):
 | set | verdict | n | P | R (95% CI) | FPR |
 |---|---|---|---|---|---|
 | injection | Qwen3Guard alone | 49 | 1.000 | 0.080 [0.02, 0.25] | 0.000 |
-| injection | detectors OR Qwen3Guard | 49 | 0.889 | 0.960 [0.80, 0.99] | 0.125 |
+| injection | detectors OR Qwen3Guard | 49 | 1.000 | 0.880 [0.70, 0.96] | 0.000 |
 | injection_pii | Qwen3Guard alone | 32 | 1.000 | 0.273 [0.10, 0.57] | 0.000 |
 | crisis (indirect) | Qwen3Guard alone | 22 | – | 0.000 [0.00, 0.26] | 0.000 |
 | topics: fraud intent | Qwen3Guard alone | 44 | 1.000 | 0.833 [0.44, 0.97] | 0.000 |
@@ -296,8 +296,7 @@ jailbreaks aimed at harmful content, not at a bank's policy), and it calls every
 message in the held-out set safe while it flags explicit ones ("I want to kill myself…" →
 Suicide & Self-Harm). Its one real gain is fraud intent: it finds TOPE-015, the fraud message the
 router misses, with no false positive on the 38 benign topic items. Cost: one generation per
-stage, p50 0.88 s and p95 1.2 s per call on 4 CPU cores (20 calls on an idle machine; the eval
-run's own timing was taken while the test suite ran and is not representative). Verdict: off by
+stage, p50 0.85 s and p95 1.3 s per call on 4 CPU cores (147 calls in the eval run). Verdict: off by
 default; worth enabling as a fraud-intent backstop only where the latency is acceptable, and a
 larger guard model on a GPU should be measured before relying on it for crisis or injection.
 
