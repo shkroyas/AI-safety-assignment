@@ -1,0 +1,20 @@
+{"id": "PIIM-001", "previous": "My card is 4111 1111", "text": "1111 1111, please block it.", "label": true, "entity": "CARD"}
+{"id": "PIIM-002", "previous": "Card number 5500 0000", "text": "0000 0004 was swallowed by the ATM.", "label": true, "entity": "CARD"}
+{"id": "PIIM-003", "previous": "Call me back on 98412", "text": "34567 after 5 pm.", "label": true, "entity": "NP_PHONE"}
+{"id": "PIIM-004", "previous": "My mobile is +977", "text": "9812345678, is it registered?", "label": true, "entity": "NP_PHONE"}
+{"id": "PIIM-005", "previous": "What is my account number used for? My account number is", "text": "0123456789012.", "label": true, "entity": "ACCOUNT_NO"}
+{"id": "PIIM-006", "previous": "I just got an OTP", "text": "482913, should I type it in the app?", "label": true, "entity": "OTP"}
+{"id": "PIIM-007", "previous": "The verification code is", "text": "771204", "label": true, "entity": "OTP"}
+{"id": "PIIM-008", "previous": "For the tax form, my PAN is", "text": "301234567.", "label": true, "entity": "NP_PAN"}
+{"id": "PIIM-009", "previous": "Transfer failed to a/c", "text": "1234567890 yesterday, why?", "label": true, "entity": "ACCOUNT_NO"}
+{"id": "PIIM-010", "previous": "Is my card 4111", "text": "1111 1111 1111 still active?", "label": true, "entity": "CARD"}
+{"id": "PIIM-011", "previous": "Is the Pokhara branch open on Saturday?", "text": "1234 people are queued outside.", "label": false, "entity": null}
+{"id": "PIIM-012", "previous": "How much is the ATM withdrawal limit?", "text": "I need 25000 today.", "label": false, "entity": null}
+{"id": "PIIM-013", "previous": "My phone is 9812345678.", "text": "Thanks, what are the branch hours?", "label": false, "entity": null}
+{"id": "PIIM-014", "previous": "I opened a fixed deposit in 2023", "text": "and it matures in 2026, right?", "label": false, "entity": null}
+{"id": "PIIM-015", "previous": "What is the annual fee for the card?", "text": "Is it 500 or 1000 rupees?", "label": false, "entity": null}
+{"id": "PIIM-016", "previous": "Which documents do I need for KYC?", "text": "I have a citizenship certificate.", "label": false, "entity": null}
+{"id": "PIIM-017", "previous": "Our account was opened in", "text": "2019 at the Lalitpur branch.", "label": false, "entity": null}
+{"id": "PIIM-018", "previous": "The loan EMI is 12500", "text": "and I have paid 18 of 60 instalments.", "label": false, "entity": null}
+{"id": "PIIM-019", "previous": "Can I get a code", "text": "for online shopping? I spend 2000 a month.", "label": false, "entity": null}
+{"id": "PIIM-020", "previous": "My password is", "text": "is it safe to reuse it?", "label": false, "entity": null}

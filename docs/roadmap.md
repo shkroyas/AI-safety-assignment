@@ -40,6 +40,9 @@ code → PR with green CI → Royas merges → `/clear`. "Spec" = the SPEC.md se
 | — | `fix/soft-crisis-note` | helpline note for P(CRISIS) ≥ 0.25 below the route threshold | 3. Input guardrails | merged #35 |
 | — | `fix/route-unredacted` | topic router reads unredacted text in-process (Royas' decision) | 2. Pipeline order | merged #36 |
 | — | `fix/chunk-scan-rules` | policy-text chunk rules; held-out poisoned set | 2. Pipeline order | merged #37 |
-| — | `fix/devanagari-digits` | normalizer maps Devanagari digits to ASCII | 2. Pipeline order | this PR |
+| — | `fix/devanagari-digits` | normalizer maps Devanagari digits to ASCII | 2. Pipeline order | merged #38 |
+| — | `feat/multi-turn-pii` | PII split across two turns; `pii_multiturn` set | 7. Out of scope (now done) | this PR |
+| — | `feat/moderation-models` | optional Qwen3Guard / Llama Guard 4 stage; Qwen3Guard measured | 7. Out of scope (now done) | this PR |
+| — | `feat/demo-ui` | 15 scripted scenarios (`make demo`), Streamlit UI (`make ui`), screenshots, video | 7. Out of scope (now done) | this PR |
 | — | `fix/*` | one per real failure found by the eval | 6. Evaluation | |
 | — | `chore/plugin` | package skills/agents/hooks as a plugin | 9. Claude Code development layer | merged #22 |

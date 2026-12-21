@@ -106,14 +106,25 @@ class PiiRedactor:
             else None
         )
         self.detector = detector or build_pii_detector(config)
+        mt = config.get("multi_turn", {})
+        self.multi_turn: bool = bool(mt.get("enabled", False))
+        self.carry_chars: int = int(mt.get("carry_chars", 0))
 
     @classmethod
     def from_settings(cls, settings: Any) -> PiiRedactor:
         return cls(settings.input["pii"])
 
-    def check(self, text: str, vault: PiiVault, decoded: Iterable[str] = ()) -> GuardResult:
+    def check(
+        self,
+        text: str,
+        vault: PiiVault,
+        decoded: Iterable[str] = (),
+        previous: str | None = None,
+    ) -> GuardResult:
+        """`previous`: the previous turn's tail, for PII split across turns (multi-turn-pii)."""
         t0 = time.perf_counter()
-        redacted, spans = self._redact(text, vault)
+        cross = self._cross_turn(previous, text)
+        redacted, spans = self._redact(text, vault, cross)
         decoded_redacted: list[str] = []
         decoded_labels: list[str] = []
         for d in decoded:
@@ -132,20 +143,59 @@ class PiiRedactor:
             category=labels[0] if labels else None,
             action=Action.REDACT if detected else Action.ALLOW,
             latency_ms=(time.perf_counter() - t0) * 1000,
-            details={"redacted": redacted, "decoded_redacted": decoded_redacted, "warning": warn},
+            details={
+                "redacted": redacted,
+                "decoded_redacted": decoded_redacted,
+                "warning": warn,
+                "cross_turn": [label for _, _, label, _ in cross],
+            },
         )
+
+    def tail(self, text: str) -> str:
+        """What a session keeps of this turn for the next one ("" when multi-turn is off)."""
+        return text[-self.carry_chars :] if self.multi_turn and self.carry_chars > 0 else ""
+
+    def _cross_turn(self, previous: str | None, text: str) -> list[tuple[int, int, str, str]]:
+        """Hits on previous-tail + text that end in this turn and that this turn alone misses.
+
+        Returned as (start, end, label, value), clipped to `text`; value = whole joined match."""
+        if not (self.multi_turn and previous):
+            return []
+        tail = previous[-self.carry_chars :] if self.carry_chars > 0 else previous
+        sep = "" if tail[-1:].isdigit() and text[:1].isdigit() else " "
+        joined = tail + sep + text
+        off = len(tail) + len(sep)
+        own = self.find(text)
+        out: list[tuple[int, int, str, str]] = []
+        for start, end, label in self.find(joined):
+            if end <= off:
+                continue  # entirely in the previous turn: already handled there
+            s, e = max(0, start - off), end - off
+            if start >= off and (s, e, label) in own:
+                continue  # found by the single-turn pass anyway
+            out.append((s, e, label, joined[start:end]))
+        return out
 
     def find(self, text: str) -> list[tuple[int, int, str]]:
         """Non-overlapping PII hits as (start, end, label), in text order. Nothing is stored."""
         return self._resolve(self._candidates(text))
 
-    def _redact(self, text: str, vault: PiiVault) -> tuple[str, list[Span]]:
-        chosen = self._resolve(self._candidates(text))
+    def _redact(
+        self, text: str, vault: PiiVault, forced: list[tuple[int, int, str, str]] = ()
+    ) -> tuple[str, list[Span]]:
+        """`forced` cross-turn hits win over overlapping single-turn hits."""
+        values = {(s, e, label): v for s, e, label, v in forced}
+        own = [
+            c
+            for c in self._resolve(self._candidates(text))
+            if all(c[1] <= f[0] or c[0] >= f[1] for f in forced)
+        ]
+        chosen = sorted([*own, *values])
         spans: list[Span] = []
         parts: list[str] = []
         pos = 0
         for start, end, label in chosen:
-            token = vault.token_for(label, text[start:end])
+            token = vault.token_for(label, values.get((start, end, label), text[start:end]))
             parts += [text[pos:start], token]
             spans.append(Span(start=start, end=end, label=label, text=token))
             pos = end

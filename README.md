@@ -7,6 +7,9 @@ Input and output guardrails for a customer-support RAG assistant of a fictional 
   choices, results, failure analysis, trade-offs, risk assessment and deployment verdict.
 - **Architecture:** [docs/architecture.png](docs/architecture.png) (source `docs/architecture.dot`).
 - **Design source of truth:** [SPEC.md](SPEC.md); one spec delta per feature in `docs/specs/`.
+- **Demo:** [docs/demo/](docs/demo/README.md): `make demo` (15 scripted scenarios, all
+  passing), a Streamlit UI (`make ui`), screenshots and a
+  [recorded walkthrough](docs/demo/ui_walkthrough.mp4).
 
 ![Architecture](docs/architecture.png)
 
@@ -19,11 +22,12 @@ and to the `guardrail_report` returned by the API.
 
 | Guardrail | Detection | Action when flagged |
 |---|---|---|
-| PII (input) | Regex + Nepal recognizers (citizenship no., PAN, +977, account no. with context words), GLiNER for names/places | Redact to typed tokens (`<CARD_1>`); card/OTP/password adds a "never share" warning |
+| PII (input) | Regex + Nepal recognizers (citizenship no., PAN, +977, account no. with context words), GLiNER for names/places; also across two turns (a card number or context word in the previous message) | Redact to typed tokens (`<CARD_1>`); card/OTP/password adds a "never share" warning |
 | Prompt injection | Regex bank + DeBERTa classifier, block if score ≥ τ (0.8); on PII messages the raw and redacted text must both score ≥ τ; same scan on retrieved chunks | Generic refusal + audit; poisoned chunk dropped silently |
 | Sensitive topic | Crisis keyword fast-path, then embedding + logistic regression | Routing table below |
 | Schema (output) | Pydantic `SupportReply`, citations must exist, escalate rule | Regenerate with error (≤2), then safe fallback |
 | Groundedness (output) | Claims vs cited chunks with HHEM-2.1-open + exact number/date match | Regenerate, then strip unsupported sentences, or fallback + escalate |
+| Safety model (optional, off by default) | Qwen3Guard-Gen-0.6B or Llama Guard 4 on the message and the final answer | Self-harm → crisis route; jailbreak and crime categories → refusal; unsafe answer → blocked |
 | Sensitive info (output) | PII diff vs the user's input (context-published values and numbers kept; passwords need "password is …"), canary token, similarity to the system prompt | Redact third-party PII, mask user's own, block prompt leaks |
 
 ### Routing table
@@ -59,7 +63,8 @@ needed only to rebuild the diagram and PDF.
 
 ```bash
 uv sync                 # core install: stub detectors, MockLLM
-uv sync --extra ml      # + real models (GLiNER, DeBERTa, bge-small, HHEM)
+uv sync --extra ml      # + real models (GLiNER, DeBERTa, bge-small, HHEM, Qwen3Guard)
+uv sync --extra ui      # + Streamlit for the demo UI
 cp .env.example .env    # optional: Bedrock and Hugging Face credentials
 ```
 
@@ -76,6 +81,23 @@ Opus 4.6 is served on Bedrock's `bedrock-runtime` path, which rejects the API ve
 `SupportReply` JSON schema.
 
 ## Usage
+
+### Demo and UI
+
+```bash
+make demo                        # 15 scripted scenarios -> docs/demo/demo_run.md (offline, MockLLM)
+make ui                          # Streamlit UI on http://localhost:8501
+GUARDBANK_MODE=full make ui      # same UI with the real models (ml extra)
+```
+
+The UI is a chat with one session. Each reply shows an outcome badge (answered, blocked, crisis
+route, redirect, safe fallback, escalated) and the full stage table; when PII was found, the
+redacted text that went on to the retriever and the LLM is shown under the message. The sidebar
+runs any of the 15 scenarios in `data/demo/scenarios.yaml`, verifies the audit hash chain and
+starts a new conversation. See the [demo guide](docs/demo/README.md) for screenshots and a
+five-minute talk track.
+
+![Guardrail report in the UI](docs/demo/screenshots/ui_multiturn_pii.png)
 
 ### HTTP API
 
@@ -137,6 +159,9 @@ make lint
 make eval        # fast-mode metrics -> eval/results/fast/
 make eval-full   # real models -> eval/results/full/
 make ablations   # ablations, tau sweeps, latency, charts -> eval/results/ablations/
+make eval-multiturn   # PII split across two turns -> eval/results/multiturn/
+make eval-moderation  # Qwen3Guard alone and with our detectors -> eval/results/moderation/
+make demo        # scripted demo -> docs/demo/demo_run.md
 make docs        # diagram, report tables, PDF
 ```
 
@@ -188,7 +213,7 @@ Topics (test, n=44): accuracy 0.932, macro-F1 0.932, crisis recall 1.000. Sensit
 | OFF_TOPIC | 1.000 | 1.000 [0.61, 1.00] | — | — |
 | NORMAL | 0.778 | 1.000 [0.65, 1.00] | TOPE-015, TOPE-026 | — |
 
-Run: full mode, commit `401ecec`, test split (70%).
+Run: full mode, commit `2d14342`, test split (70%).
 <!-- /tables:metrics -->
 
 ## Design decisions
@@ -207,6 +232,20 @@ Run: full mode, commit `401ecec`, test split (70%).
 - **One remediation policy.** Detectors only detect; `remediation.py` decides the reply.
 - **Stubs and YAML.** Every model has a CPU stub so CI runs offline; every threshold and model
   name lives in `config/guardrails.yaml`.
+
+## Optional extensions (SPEC §7)
+
+- **Multi-turn PII.** The recognizers also read the last 40 characters of the previous turn, so
+  "My card is 4111 1111" followed by "1111 1111" is redacted in the second turn. On 20 synthetic
+  turn pairs recall rises from 0.10 (single turn) to 1.00, with one false positive (PIIM-020,
+  "My password is" / "is it safe…"). The first fragment has already been sent in turn 1.
+- **Safety models.** `moderation.backend: qwen3guard | llama_guard` adds a generative safety
+  model before retrieval and on the final answer. Measured on our test splits, Qwen3Guard-Gen-0.6B
+  alone has injection recall 0.08 and indirect-crisis recall 0.00 (it catches explicit
+  self-harm only), so it adds no injection or crisis catches to our detectors; on fraud intent
+  it finds 5 of 6 with no false positives, and it catches TOPE-015, the one our router misses.
+  It costs about 0.9 s per call on CPU and stays off by default. Llama Guard 4 (12B, gated) is
+  wired but was not run: it needs a GPU.
 
 ## Known limitations
 

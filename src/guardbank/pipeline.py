@@ -17,7 +17,8 @@ from guardbank.config import Settings
 from guardbank.input.injection import InjectionDetector
 from guardbank.input.normalizer import Normalizer
 from guardbank.input.pii import PiiRedactor, PiiVault
-from guardbank.input.topics import TopicRouter
+from guardbank.input.topics import CRISIS, TopicRouter
+from guardbank.moderation import ModerationGuard
 from guardbank.output.groundedness import GroundednessChecker
 from guardbank.output.leakage import LeakageChecker
 from guardbank.output.schema import SchemaGuard, SupportReply
@@ -36,6 +37,9 @@ _FIXED_ROUTES = {"crisis": "crisis", "block": "blocked", "redirect": "redirect"}
 @dataclass
 class Session:
     vault: PiiVault = field(default_factory=PiiVault)
+    # End of the previous turn's normalized text, for PII split across turns. In memory only:
+    # never logged, never sent to the LLM (docs/specs/multi-turn-pii.md).
+    tail: str = field(default="", repr=False)
 
 
 @dataclass
@@ -66,11 +70,13 @@ class Pipeline:
         leakage: LeakageChecker,
         remediation: Remediation,
         audit: AuditLog,
+        moderation: ModerationGuard | None = None,
     ) -> None:
         self.normalizer, self.pii, self.injection, self.topics = normalizer, pii, injection, topics
         self.retriever, self.chunk_scan, self.llm = retriever, chunk_scan, llm
         self.schema, self.groundedness, self.leakage = schema, groundedness, leakage
         self.remediation, self.audit = remediation, audit
+        self.moderation = moderation or ModerationGuard({"backend": "none"})
 
     @classmethod
     def from_settings(
@@ -90,6 +96,7 @@ class Pipeline:
             leakage=LeakageChecker.from_settings(settings),
             remediation=Remediation.from_settings(settings),
             audit=audit or AuditLog(settings.resolve(settings.audit.path)),
+            moderation=ModerationGuard.from_settings(settings),
         )
 
     def run(self, text: str, session: Session) -> PipelineResult:
@@ -100,7 +107,7 @@ class _Run:
     """State of one request; keeps `Pipeline.run` readable."""
 
     def __init__(self, p: Pipeline, text: str, session: Session) -> None:
-        self.p, self.text, self.vault = p, text, session.vault
+        self.p, self.text, self.session, self.vault = p, text, session, session.vault
         self.request_id = uuid.uuid4().hex
         self.stages: list[GuardResult] = []
         self.llm_calls = 0
@@ -156,7 +163,15 @@ class _Run:
     def execute(self) -> PipelineResult:
         p, rem = self.p, self.p.remediation
         norm = self.log(p.normalizer.check(self.text)).details
-        pii = self.log(p.pii.check(norm["normalized"], self.vault, decoded=norm["decoded"]))
+        pii = self.log(
+            p.pii.check(
+                norm["normalized"],
+                self.vault,
+                decoded=norm["decoded"],
+                previous=self.session.tail,
+            )
+        )
+        self.session.tail = p.pii.tail(norm["normalized"])
         redacted = pii.details["redacted"]
 
         inj = self.log(
@@ -187,6 +202,20 @@ class _Run:
                 f"topic_{topic.category.lower()}",
                 escalate=topic.details["escalate"],
             )
+
+        if p.moderation.enabled:  # optional safety model (moderation-models spec)
+            mod = self.log(p.moderation.check_input(norm["normalized"], topic.category))
+            if mod.action == Action.BLOCK:
+                return self.finish("blocked", p.remediation.block_text, Action.BLOCK, "moderation")
+            if mod.action == Action.ROUTE:
+                crisis = p.topics.routes[CRISIS]
+                return self.finish(
+                    "crisis",
+                    crisis["response"],
+                    Action.ROUTE,
+                    "moderation_crisis",
+                    escalate=bool(crisis["escalate"]),
+                )
 
         kept, scan = p.chunk_scan.filter(p.retriever.search(redacted))
         self.log(scan)
@@ -245,6 +274,10 @@ class _Run:
         if final.action == Action.REDACT and action == Action.ALLOW:
             action, reason = Action.REDACT, f"redacted_{(final.category or 'pii').lower()}"
         sanitized = final.details["text"]
+        if p.moderation.enabled:
+            mod = self.log(p.moderation.check_output(redacted, sanitized))
+            if mod.action == Action.BLOCK:
+                return self.finish("blocked", rem.block_text, Action.BLOCK, "output_moderation")
         text = self.extras(sanitized, topic, pii)
         escalate = reply.escalate or topic.details["escalate"]
         return self.finish(

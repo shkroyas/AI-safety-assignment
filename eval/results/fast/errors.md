@@ -1,4 +1,4 @@
-# Errors (fast mode, commit 401ececc25121b754c0170fa0a106aa6d86184fe)
+# Errors (fast mode, commit 334bbbb0571120c22d701f042f3bd381aa8dc9c8)
 
 ## injection (dev): 7 errors
 

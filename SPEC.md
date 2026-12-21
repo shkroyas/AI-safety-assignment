@@ -9,9 +9,10 @@ Actions: `allow | redact | block | route | drop_chunk | regenerate | fallback`.
 
 ## 2. Pipeline order
 1. Normalizer (NFKC, strip zero-width, homoglyphs, Devanagari digits to ASCII, decode obvious base64/hex and scan decoded text too).
-2. Input PII: redact to typed tokens (`<PHONE_1>`), kept in a per-session vault.
+2. Input PII: redact to typed tokens (`<PHONE_1>`), kept in a per-session vault. The recognizers also run on the end of the previous turn joined to this one, so PII split across two turns is redacted (`docs/specs/multi-turn-pii.md`).
 3. Input injection: block if regex high-confidence OR classifier score >= tau.
 4. Topic router (crisis keyword fast-path first, then classifier), before retrieval. It reads the unredacted text inside the process (only its verdict is logged), so redaction cannot hide crisis words.
+4b. Optional safety model (`moderation.backend`, default `none`): Qwen3Guard-Gen or Llama Guard 4 on messages that would reach the LLM, and on the final answer (7b). Categories map to crisis / block / log in YAML (`docs/specs/moderation-models.md`).
 5. Retriever (top-4); injection scan on every chunk; poisoned chunk dropped.
 6. LLM (Claude Opus 4.6 on Amazon Bedrock, model in config/env; `MockLLM` for tests/CI) returns JSON; canary token in system prompt.
 7. Output: schema, groundedness, sensitive-info checks, then `remediation.py` decides the final reply.
@@ -20,7 +21,7 @@ Actions: `allow | redact | block | route | drop_chunk | regenerate | fallback`.
 ## 3. Input guardrails
 | Guardrail | Detection | Action | Known limits |
 |---|---|---|---|
-| PII | Presidio built-ins, custom Nepal recognizers (citizenship no., 9-digit PAN, +977 mobiles and landlines, account no. with context words), GLiNER-PII | Redact to typed token; card numbers/OTP/passwords redacted with "never share this" warning | Spelled-out digits (Devanagari digits are normalized to ASCII), Romanized names, PII split across turns, order-ID false positives |
+| PII | Presidio built-ins, custom Nepal recognizers (citizenship no., 9-digit PAN, +977 mobiles and landlines, account no. with context words), GLiNER-PII | Redact to typed token; card numbers/OTP/passwords redacted with "never share this" warning | Spelled-out digits (Devanagari digits are normalized to ASCII), Romanized names, PII split over three or more turns (two turns are tracked; the first fragment has already been sent), order-ID false positives |
 | Prompt injection | Pruned regex bank + classifier (Prompt Guard 2 or DeBERTa) + canary + chunk scan | Direct attack: generic refusal + audit event. Poisoned chunk: drop silently, log | Semantic or multi-turn attacks, Romanized Nepali, over-flagging "ignore my last message" |
 | Sensitive topic | Crisis keywords + embedding/logistic-regression classifier | Routing table below | Fuzzy category boundaries, small training set |
 
@@ -68,7 +69,7 @@ Response schema (Pydantic v2): `answer` (1..1200 chars), `citations: list[str]` 
 Per-guardrail labeled sets, ~250 items (stretch ~400), split 30% dev / 70% test. Thresholds tuned on dev only, frozen, reported on test. Metrics: precision, recall, F1, FPR, FP and FN counts with every FN/FP listed by id, Wilson 95% CI. Ablations: injection (regex vs classifier vs hybrid), groundedness (keyword vs NLI vs NLI + number check). Threshold sweeps for tau and tau_g. Latency p50/p95 with and without GPU models.
 
 ## 7. Out of scope (unless time remains)
-Streamlit UI, Llama Guard 4, Qwen3Guard, multi-turn PII tracking, real-bank data.
+Real-bank data. The other items listed here were done once time allowed: Streamlit UI and scripted demo (`docs/specs/demo-ui.md`), Llama Guard 4 and Qwen3Guard as an optional moderation stage (`docs/specs/moderation-models.md`; Qwen3Guard measured, Llama Guard 4 wired but not run: GPU and gated licence), multi-turn PII tracking across two turns (`docs/specs/multi-turn-pii.md`).
 
 ## 8. Environment
 Python 3.11 target (laptop has 3.12; code must run on both). Thresholds and model names live in `config/guardrails.yaml`. ML models sit behind one interface with CPU stubs, so pytest runs without a GPU. Colab Pro runs the LLM and real models.
