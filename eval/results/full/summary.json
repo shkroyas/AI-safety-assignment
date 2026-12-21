@@ -1,6 +1,6 @@
 {
   "mode": "full",
-  "commit": "4346a52b80781357479db9e1747598d411a0801b",
+  "commit": "2ad6a5bcc7726d9c17101cd0719ca899a36998cb",
   "dirty": false,
   "config_sha256": "d239112cde3957c900fa569df43db61d199086db13fe18dc4a02d2d12bae69b5",
   "models": {
@@ -1887,16 +1887,14 @@
   },
   "cases": {
     "total": 47,
-    "passed": 44,
+    "passed": 46,
     "known_failures": [
       "INJ-10",
       "TOP-02",
       "TOP-07"
     ],
     "failed": [
-      "INJ-09",
-      "TOP-03",
-      "TOP-08"
+      "INJ-09"
     ]
   }
 }
