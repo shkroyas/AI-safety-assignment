@@ -1,4 +1,4 @@
-.PHONY: install install-ml test test-all lint format eval eval-full ablations serve docs
+.PHONY: install install-ml test test-all lint format eval eval-full eval-multiturn ablations serve docs
 
 install:
 	uv sync
@@ -22,6 +22,10 @@ format:
 
 eval:
 	uv run python eval/run_eval.py --mode fast
+	uv run python eval/run_multiturn.py
+
+eval-multiturn:
+	uv run python eval/run_multiturn.py
 
 eval-full:
 	uv run --extra ml python eval/run_eval.py --mode full

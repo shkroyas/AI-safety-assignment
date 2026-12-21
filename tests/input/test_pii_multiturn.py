@@ -28,7 +28,7 @@ def test_split_card_redacted(pii, settings):
     r, vault = run(pii, "My card is 4111 1111", "1111 1111, please block it.")
     assert r.detected and r.details["cross_turn"] == ["CARD"]
     assert r.details["redacted"] == "<CARD_1>, please block it."
-    assert vault.value_of("<CARD_1>") == "4111 1111 1111 1111"
+    assert vault.value_of("<CARD_1>") == "4111 11111111 1111"  # joined with "" (digit|digit)
     assert vault.has_value("4111111111111111")
     assert r.details["warning"] == settings.input["pii"]["warning"]
     span = r.spans[0]

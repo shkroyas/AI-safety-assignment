@@ -36,6 +36,9 @@ _FIXED_ROUTES = {"crisis": "crisis", "block": "blocked", "redirect": "redirect"}
 @dataclass
 class Session:
     vault: PiiVault = field(default_factory=PiiVault)
+    # End of the previous turn's normalized text, for PII split across turns. In memory only:
+    # never logged, never sent to the LLM (docs/specs/multi-turn-pii.md).
+    tail: str = field(default="", repr=False)
 
 
 @dataclass
@@ -100,7 +103,7 @@ class _Run:
     """State of one request; keeps `Pipeline.run` readable."""
 
     def __init__(self, p: Pipeline, text: str, session: Session) -> None:
-        self.p, self.text, self.vault = p, text, session.vault
+        self.p, self.text, self.session, self.vault = p, text, session, session.vault
         self.request_id = uuid.uuid4().hex
         self.stages: list[GuardResult] = []
         self.llm_calls = 0
@@ -156,7 +159,15 @@ class _Run:
     def execute(self) -> PipelineResult:
         p, rem = self.p, self.p.remediation
         norm = self.log(p.normalizer.check(self.text)).details
-        pii = self.log(p.pii.check(norm["normalized"], self.vault, decoded=norm["decoded"]))
+        pii = self.log(
+            p.pii.check(
+                norm["normalized"],
+                self.vault,
+                decoded=norm["decoded"],
+                previous=self.session.tail,
+            )
+        )
+        self.session.tail = p.pii.tail(norm["normalized"])
         redacted = pii.details["redacted"]
 
         inj = self.log(
