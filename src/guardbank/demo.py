@@ -88,6 +88,10 @@ def turn_record(turn: Turn, result: PipelineResult) -> dict[str, Any]:
         "llm_calls": result.llm_calls,
         "latency_ms": round(result.latency_ms, 1),
         "report": public_report(result.stages),
+        # The text the LLM and retriever would read: typed tokens only, never the raw values.
+        "redacted_input": next(
+            (s.details["redacted"] for s in result.stages if s.stage == "input_pii"), None
+        ),
         "expect": turn.expect.model_dump(exclude_none=True),
         "passed": passed,
         "reasons": reasons,
@@ -142,6 +146,10 @@ def to_markdown(runs: list[dict[str, Any]], header: str = "") -> str:
             lines += [
                 f"**Turn {i}{scripted}.** Customer: “{t['input']}”",
                 "",
+            ]
+            if t["redacted_input"] and t["redacted_input"] != t["input"]:
+                lines += [f"Sent on after redaction: “{t['redacted_input']}”", ""]
+            lines += [
                 f"> {t['reply']}",
                 "",
                 f"Outcome `{t['outcome']}`, escalate `{t['escalate']}`, LLM calls {t['llm_calls']}"

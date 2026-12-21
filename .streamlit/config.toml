@@ -1,0 +1,9 @@
+# Streamlit settings for `make ui` (docs/specs/demo-ui.md).
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true

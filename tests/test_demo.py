@@ -63,6 +63,7 @@ def test_rows_are_public_and_pii_free(scenarios, pipeline, tmp_path):
                 if run["id"] == s.id:
                     for turn in run["turns"]:
                         assert value not in turn["reply"], (s.id, value)
+                        assert value not in (turn["redacted_input"] or ""), (s.id, value)
     assert "GB-CANARY-" not in md
     assert verify(tmp_path / "audit.jsonl") is None
 
@@ -72,6 +73,7 @@ def test_split_card_redacted_on_second_turn(scenarios, pipeline):
     run = run_scenario(pipeline, s)
     pii = next(r for r in run["turns"][1]["report"] if r["stage"] == "input_pii")
     assert pii["action"] == "redact"
+    assert run["turns"][1]["redacted_input"].startswith("<CARD_1>")
 
 
 def test_ui_module_imports_without_streamlit_running():

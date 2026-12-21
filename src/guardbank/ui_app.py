@@ -123,6 +123,8 @@ def main() -> None:  # pragma: no cover - exercised by `make ui` and the demo re
     for t in state.history:
         with st.chat_message("user"):
             st.write(t["input"])
+            if t.get("redacted_input") and t["redacted_input"] != t["input"]:
+                st.caption(f"Sent on after redaction: {t['redacted_input']}")
         with st.chat_message("assistant", avatar="🏦"):
             colour, label = BADGES.get(t["outcome"], ("gray", t["outcome"]))
             badges = f":{colour}-badge[{label}]"
@@ -135,7 +137,10 @@ def main() -> None:  # pragma: no cover - exercised by `make ui` and the demo re
             if t["citations"]:
                 st.caption("Sources: " + ", ".join(t["citations"]))
             with st.expander("Guardrail report", expanded=t["outcome"] != "answered"):
-                st.dataframe(stage_table(t["report"]), hide_index=True, use_container_width=True)
+                rows = stage_table(t["report"])
+                st.dataframe(
+                    rows, hide_index=True, use_container_width=True, height=35 * (len(rows) + 1) + 3
+                )
 
     if prompt := st.chat_input("Ask about accounts, cards, loans or transfers…"):
         result = run_turn(pipeline, Turn(text=prompt), state.session)

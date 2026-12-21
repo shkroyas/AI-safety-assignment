@@ -13,7 +13,8 @@ SPEC section: 7. Out of scope ("Streamlit UI", now in scope) + assignment demo d
 - `make ui`: Streamlit app `src/guardbank/ui_app.py` (`ui` extra). Chat with one session, per reply an
   outcome badge and the stage table; sidebar with mode, LLM in use, the scenario picker (runs it turn by
   turn), audit-chain verification and a reset button. The app shows what the customer would see plus the
-  public guardrail report; the vault, tail and canary are never displayed.
+  public guardrail report, and the redacted text (typed tokens) when PII was found; the vault, the
+  turn tail and the canary are never displayed.
 
 ## Behaviour
 - A scenario turn passes when outcome (and `stage`/`action` when given) match `expect`; the Markdown marks
