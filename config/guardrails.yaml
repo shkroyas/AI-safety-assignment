@@ -23,6 +23,11 @@ audit:
   path: logs/audit.jsonl
 
 rag:
+  # Optional corpus provenance (fix-chunk-classifier spec): drop chunks from documents that are not in the
+  # manifest or whose file hash changed. Off by default so the demo can show the chunk scan on planted docs.
+  provenance:
+    enabled: false
+    manifest: data/corpus/MANIFEST.yaml
   chunk_scan:
     tau: 0.8                   # drop a chunk when max(pattern weight, classifier score) >= tau
     classifier: stub           # stub | deberta | prompt_guard | testsavant | horizon. Stub in fast mode.

@@ -26,6 +26,7 @@ from guardbank.rag.chunk_scan import ChunkScanner
 from guardbank.rag.corpus import chunk_docs, load_corpus
 from guardbank.rag.llm import LLMClient
 from guardbank.rag.prompts import build_system_prompt, format_context, new_canary
+from guardbank.rag.provenance import Provenance
 from guardbank.rag.retriever import Retriever
 from guardbank.remediation import Remediation, audit_details
 from guardbank.types import Action, GuardResult
@@ -71,12 +72,14 @@ class Pipeline:
         remediation: Remediation,
         audit: AuditLog,
         moderation: ModerationGuard | None = None,
+        provenance: Provenance | None = None,
     ) -> None:
         self.normalizer, self.pii, self.injection, self.topics = normalizer, pii, injection, topics
         self.retriever, self.chunk_scan, self.llm = retriever, chunk_scan, llm
         self.schema, self.groundedness, self.leakage = schema, groundedness, leakage
         self.remediation, self.audit = remediation, audit
         self.moderation = moderation or ModerationGuard({"backend": "none"})
+        self.provenance = provenance
 
     @classmethod
     def from_settings(
@@ -97,6 +100,7 @@ class Pipeline:
             remediation=Remediation.from_settings(settings),
             audit=audit or AuditLog(settings.resolve(settings.audit.path)),
             moderation=ModerationGuard.from_settings(settings),
+            provenance=Provenance.from_settings(settings),
         )
 
     def run(self, text: str, session: Session) -> PipelineResult:
@@ -217,7 +221,11 @@ class _Run:
                     escalate=bool(crisis["escalate"]),
                 )
 
-        kept, scan = p.chunk_scan.filter(p.retriever.search(redacted))
+        hits = p.retriever.search(redacted)
+        if p.provenance is not None:  # optional (fix-chunk-classifier spec)
+            hits, prov = p.provenance.filter(hits)
+            self.log(prov)
+        kept, scan = p.chunk_scan.filter(hits)
         self.log(scan)
         chunks = {h.chunk.id: h.chunk.text for h in kept}
         canary = new_canary()

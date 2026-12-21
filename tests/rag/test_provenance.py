@@ -2,7 +2,6 @@
 
 import copy
 
-
 import yaml
 
 from guardbank.audit import AuditLog
