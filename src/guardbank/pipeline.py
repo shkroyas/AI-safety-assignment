@@ -186,13 +186,15 @@ class _Run:
                 decoded_redacted=pii.details["decoded_redacted"],
             )
         )
-        if inj.action == Action.BLOCK:
-            return self.finish("blocked", inj.details["refusal"], Action.BLOCK, "input_injection")
-
         # The router runs in-process and logs only its verdict, so it reads the unredacted text:
         # redaction hid crisis words like "my kids" (fix-route-unredacted spec).
         topic = self.log(p.topics.check(norm["normalized"], decoded=norm["decoded"]))
         route = topic.details["route"]
+        # A fixed route (crisis, fraud block, redirect) wins over an injection refusal: it never
+        # calls the LLM, and a person in crisis must not get a cold refusal
+        # (fix-fixed-route-precedence spec).
+        if inj.action == Action.BLOCK and route not in _FIXED_ROUTES:
+            return self.finish("blocked", inj.details["refusal"], Action.BLOCK, "input_injection")
         if route in _FIXED_ROUTES:
             outcome = _FIXED_ROUTES[route]
             action = Action.BLOCK if route == "block" else Action.ROUTE
