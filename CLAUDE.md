@@ -20,6 +20,7 @@ before changing behaviour.
 - `data/corpus/` policy docs (+ poisoned docs), `data/eval/` labeled sets
 - `tests/cases.yaml` end-to-end cases; `eval/run_eval.py` metrics
 - `data/demo/scenarios.yaml` scripted demo (`make demo`, `make ui`); outputs in `docs/demo/`
+- `data/corpus/MANIFEST.yaml` approved corpus hashes (`scripts/corpus_manifest.py`); `notebooks/` Colab for gated/GPU models
 
 ## Rules
 - Spec first: a behaviour change starts as an edit to SPEC.md or `docs/specs/<feature>.md`, approved by Royas.
