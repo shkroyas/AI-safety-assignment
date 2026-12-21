@@ -92,7 +92,7 @@ def test_run_ablations_fast_writes_outputs(tmp_path):
     for f in ("ablations.json", "sweeps.json", "latency.json", "tables.md"):
         assert (tmp_path / f).exists(), f
     abl = json.loads((tmp_path / "ablations.json").read_text())
-    variants = {"regex", "classifier", "hybrid", "hybrid+both-flag"}
+    variants = {"regex", "classifier", "hybrid", "hybrid+both-flag", "hybrid+both-flag (deberta)"}
     assert set(abl["injection"]) == variants
     assert set(abl["injection_pii"]) == variants
     assert set(abl["groundedness"]) == {"keyword", "keyword+number", "nli", "nli+number"}

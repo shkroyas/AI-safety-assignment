@@ -37,7 +37,10 @@ def settings_for(base: Settings, mode: str) -> Settings:
     """fast = YAML as committed; full = every ML model switched on (needs the `ml` extra)."""
     s = copy.deepcopy(base)
     if mode == "full":
-        s.input["injection"]["classifier"] = "deberta"
+        s.input["injection"]["classifier"] = s.input["injection"].get("full_classifier", "deberta")
+        chunk = s.rag.get("chunk_scan", {})
+        if chunk.get("full_classifier"):
+            chunk["classifier"] = chunk["full_classifier"]
         s.input["pii"]["backend"] = "gliner"
         s.input["topics"]["classifier"] = "embed_logreg"
         s.output["groundedness"]["scorer"] = "hhem"
