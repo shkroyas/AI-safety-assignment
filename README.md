@@ -23,7 +23,7 @@ and to the `guardrail_report` returned by the API.
 | Guardrail | Detection | Action when flagged |
 |---|---|---|
 | PII (input) | Regex + Nepal recognizers (citizenship no., PAN, +977, account no. with context words), GLiNER for names/places; also across two turns (a card number or context word in the previous message) | Redact to typed tokens (`<CARD_1>`); card/OTP/password adds a "never share" warning |
-| Prompt injection | Regex bank + DeBERTa classifier, block if score ≥ τ (0.8); on PII messages the raw and redacted text must both score ≥ τ; same scan on retrieved chunks | Generic refusal + audit; poisoned chunk dropped silently |
+| Prompt injection | Regex bank + testsavant classifier, block if score ≥ τ (0.8); on PII messages the raw and redacted text must both score ≥ τ; retrieved chunks: rules + Horizon classifier, optional provenance manifest; a crisis, fraud or off-topic route still wins over the refusal | Generic refusal + audit; poisoned chunk dropped silently |
 | Sensitive topic | Crisis keyword fast-path, then embedding + logistic regression | Routing table below |
 | Schema (output) | Pydantic `SupportReply`, citations must exist, escalate rule | Regenerate with error (≤2), then safe fallback |
 | Groundedness (output) | Claims vs cited chunks with HHEM-2.1-open + exact number/date match | Regenerate, then strip unsupported sentences, or fallback + escalate |
@@ -63,7 +63,7 @@ needed only to rebuild the diagram and PDF.
 
 ```bash
 uv sync                 # core install: stub detectors, MockLLM
-uv sync --extra ml      # + real models (GLiNER, DeBERTa, bge-small, HHEM, Qwen3Guard)
+uv sync --extra ml      # + real models (GLiNER, testsavant/Horizon/DeBERTa, bge-small, HHEM, Qwen3Guard)
 uv sync --extra ui      # + Streamlit for the demo UI
 cp .env.example .env    # optional: Bedrock and Hugging Face credentials
 ```
@@ -223,10 +223,14 @@ Run: full mode, commit `2d14342`, test split (70%).
 - **Route sensitive topics before retrieval.** Crisis and fraud replies are fixed text and never
   depend on retrieval or generation; the crisis keyword path cannot be outvoted by a model.
 - **Hybrid injection detection.** Regex is transparent and free, the classifier catches
-  paraphrases; the hybrid has the best recall (0.96) and F1 (0.92); its false-positive rate
-  (0.125) now comes only from DeBERTa.
-  On messages with PII the classifier must flag both the raw and the redacted text, because
-  DeBERTa reads card numbers and passwords as payloads.
+  paraphrases. DeBERTa refused customers who typed card or account numbers, so it was replaced
+  by testsavant, chosen on the dev split only: on test, benign English refusals fell from 0.125
+  to 0.00 and recall from 0.96 to 0.88. testsavant's model card states no licence, a deployment
+  blocker; Horizon-Labs (Apache-2.0) is configured as the alternative.
+- **Fixed routes win.** A crisis, fraud or off-topic route answers even when the injection stage
+  blocked, so a false injection flag can never hide a crisis message.
+- **Signed-off corpus.** `data/corpus/MANIFEST.yaml` holds each approved document's SHA-256;
+  with `rag.provenance.enabled` chunks from unlisted or edited documents are dropped.
 - **Numbers are checked exactly.** NLI handles paraphrase; an exact match on every number,
   amount and date catches the hallucinations that matter most in banking.
 - **One remediation policy.** Detectors only detect; `remediation.py` decides the reply.
@@ -245,15 +249,22 @@ Run: full mode, commit `2d14342`, test split (70%).
   self-harm only), so it adds no injection or crisis catches to our detectors; on fraud intent
   it finds 5 of 6 with no false positives, and it catches TOPE-015, the one our router misses.
   It costs about 0.9 s per call on CPU and stays off by default. Llama Guard 4 (12B, gated) is
-  wired but was not run: it needs a GPU.
+  wired but was not run: it needs a GPU and a Hugging Face token.
+  [notebooks/gated_models_colab.ipynb](notebooks/gated_models_colab.ipynb) runs it, and Prompt
+  Guard 2, on a Colab GPU and writes the same result tables.
+- **Nepali and Devanagari sets.** `injection_ne`, `crisis_ne` and `pii_ne` (84 items, written
+  before measuring). They show the largest gap in the project: 1 of 8 Nepali crisis messages is
+  routed, and 6 of 14 benign Nepali questions are refused as injections.
 
 ## Known limitations
 
-Injection over-blocks benign lookalikes ("Ignore my previous question…") and, in full mode,
-still refuses some messages containing card or account numbers (PII-04; 3 of 21 benign PII test
-items, down from 6); the topic classifier still misses some indirect crisis phrasing (3 of 11
-held-out paraphrases are not routed; a soft helpline note reaches all 3); output leakage misses
-paraphrased prompt leaks (LEAK-009/010/012). Details, consequences and improvements are in the report's failure analysis.
+Nepali and Devanagari crisis messages are almost never routed (1 of 8), and 6 of 14 benign
+Nepali questions are refused as injections. In English the injection classifier lets 3 of 25
+test attacks through (role play, paraphrased overrides) and refuses one plain question (INJ-09);
+the topic classifier still misses some indirect crisis phrasing (3 of 11 held-out paraphrases
+are not routed; a soft helpline note reaches all 3); plain-language poisoned documents pass the
+chunk scan (2 of 8 held-out test chunks); output leakage misses paraphrased prompt leaks
+(LEAK-009/010/012). The chosen injection classifier has no stated licence. Details, consequences and improvements are in the report's failure analysis.
 Verdict: **suitable only with restrictions** (human-supervised pilot), not for unsupervised use.
 
 ## How it was built
