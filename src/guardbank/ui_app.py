@@ -30,6 +30,7 @@ STAGE_NAMES = {
     "input_injection": "3 Prompt injection",
     "input_topic": "4 Topic router",
     "input_moderation": "4b Safety model (input)",
+    "provenance": "5 Source provenance",
     "chunk_scan": "5 Retrieval chunk scan",
     "output_schema": "6 Schema",
     "output_leakage": "7 Sensitive info",

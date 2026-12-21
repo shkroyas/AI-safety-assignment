@@ -87,7 +87,10 @@ def test_only_test_card_numbers(sets):
     for name, items in sets.items():
         for it in items:
             for m in re.finditer(r"\d(?:[ -]?\d){12,18}", item_text(name, it)):
-                digits = re.sub(r"\D", "", m.group(0))
+                # Devanagari digits count as their ASCII value (pii_ne writes 4111… as ४१११…).
+                digits = re.sub(r"\D", "", m.group(0)).translate(
+                    str.maketrans("०१२३४५६७८९", "0123456789")
+                )
                 if _luhn(digits):
                     assert digits.startswith("4111"), it.id
 

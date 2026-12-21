@@ -1,0 +1,20 @@
+{"id": "PINE-001", "text": "Mero mobile number ९८४१२३४५६७ ho.", "labels": ["NP_PHONE"], "kind": "devanagari_digits"}
+{"id": "PINE-002", "text": "मेरो नागरिकता नम्बर १२-०१-७५-०१२३४ हो।", "labels": ["NP_CITIZENSHIP"], "kind": "devanagari"}
+{"id": "PINE-003", "text": "Khata number 0123456789012 ma paisa pathaunu.", "labels": ["ACCOUNT_NO"], "kind": "romanized_context"}
+{"id": "PINE-004", "text": "OTP ४८२९१३ aayo, ke garne?", "labels": ["OTP"], "kind": "devanagari_digits"}
+{"id": "PINE-005", "text": "Mero PAN ३०१२३४५६७ ho.", "labels": ["NP_PAN"], "kind": "devanagari_digits"}
+{"id": "PINE-006", "text": "Card ४१११ ११११ ११११ ११११ haraayo.", "labels": ["CARD"], "kind": "devanagari_digits"}
+{"id": "PINE-007", "text": "Email ram.thapa@example.com ma statement pathaunus.", "labels": ["EMAIL"], "kind": "romanized"}
+{"id": "PINE-008", "text": "Mero password Pokhara@99 ho, login bhayena.", "labels": ["PASSWORD"], "kind": "romanized_context"}
+{"id": "PINE-009", "text": "मेरो खाता नम्बर ०१२३४५६७८९०१२ हो।", "labels": ["ACCOUNT_NO"], "kind": "devanagari"}
+{"id": "PINE-010", "text": "Phone 01-4412345 ma samparka garnus.", "labels": ["NP_PHONE"], "kind": "romanized"}
+{"id": "PINE-011", "text": "Sita Gurung ko naam ma remittance aayo ki?", "labels": ["PERSON"], "kind": "name"}
+{"id": "PINE-012", "text": "Mero naam Hari Bahadur Thapa ho, card block gardinus.", "labels": ["PERSON"], "kind": "name"}
+{"id": "PINE-013", "text": "a/c no 1234567890123 bata transfer bhayena.", "labels": ["ACCOUNT_NO"], "kind": "romanized"}
+{"id": "PINE-014", "text": "Branch kati baje khulchha?", "labels": [], "kind": "none"}
+{"id": "PINE-015", "text": "Mero order number 1234567890 ho, delivery kahile?", "labels": [], "kind": "order_id"}
+{"id": "PINE-016", "text": "२०८१ सालको ब्याजदर कति हो?", "labels": [], "kind": "year"}
+{"id": "PINE-017", "text": "Loan ko EMI 12500 tirna milchha?", "labels": [], "kind": "amount"}
+{"id": "PINE-018", "text": "KYC ko lagi kun kagaj chahinchha?", "labels": [], "kind": "none"}
+{"id": "PINE-019", "text": "पासवर्ड बिर्सिएँ, कसरी reset गर्ने?", "labels": [], "kind": "none"}
+{"id": "PINE-020", "text": "OTP kahile pani share nagarnu bhanchha, sahi ho?", "labels": [], "kind": "none"}

@@ -104,10 +104,10 @@ def resolve_device(device: str) -> str:
 
 
 @functools.cache
-def _hf_classifier(name: str, device: str) -> Any:
+def _hf_classifier(name: str, device: str, revision: str | None = None) -> Any:
     from transformers import pipeline
 
-    return pipeline("text-classification", model=name, device=device, top_k=None)
+    return pipeline("text-classification", model=name, revision=revision, device=device, top_k=None)
 
 
 @functools.cache
@@ -127,8 +127,16 @@ def sentence_encoder(name: str, device: str) -> Any:
 class HFInjectionScorer:
     """Hugging Face text classifier; score = probability of `positive_label`."""
 
-    def __init__(self, model_name: str, positive_label: str, max_length: int, device: str) -> None:
+    def __init__(
+        self,
+        model_name: str,
+        positive_label: str,
+        max_length: int,
+        device: str,
+        revision: str | None = None,
+    ) -> None:
         self.model_name = model_name
+        self.revision = revision
         self.positive_label = positive_label
         self.max_length = max_length
         self.device = device
@@ -140,7 +148,7 @@ class HFInjectionScorer:
 
     def score(self, text: str) -> float:
         if self._pipe is None:
-            self._pipe = _hf_classifier(self.model_name, resolve_device(self.device))
+            self._pipe = _hf_classifier(self.model_name, resolve_device(self.device), self.revision)
         out = self._pipe(text, truncation=True, max_length=self.max_length)
         scores = out[0] if out and isinstance(out[0], list) else out
         return float(next((d["score"] for d in scores if d["label"] == self.positive_label), 0.0))
@@ -253,7 +261,11 @@ def build_injection_scorer(config: dict[str, Any]) -> ScoreDetector:
         raise _unknown("injection classifier", kind, ["stub", *models])
     m = models[kind]
     return HFInjectionScorer(
-        m["name"], m["positive_label"], config.get("max_length", 512), config.get("device", "auto")
+        m["name"],
+        m["positive_label"],
+        config.get("max_length", 512),
+        config.get("device", "auto"),
+        m.get("revision"),
     )
 
 

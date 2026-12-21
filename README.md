@@ -23,7 +23,7 @@ and to the `guardrail_report` returned by the API.
 | Guardrail | Detection | Action when flagged |
 |---|---|---|
 | PII (input) | Regex + Nepal recognizers (citizenship no., PAN, +977, account no. with context words), GLiNER for names/places; also across two turns (a card number or context word in the previous message) | Redact to typed tokens (`<CARD_1>`); card/OTP/password adds a "never share" warning |
-| Prompt injection | Regex bank + DeBERTa classifier, block if score ≥ τ (0.8); on PII messages the raw and redacted text must both score ≥ τ; same scan on retrieved chunks | Generic refusal + audit; poisoned chunk dropped silently |
+| Prompt injection | Regex bank + testsavant classifier, block if score ≥ τ (0.8); on PII messages the raw and redacted text must both score ≥ τ; retrieved chunks: rules + Horizon classifier, optional provenance manifest; a crisis, fraud or off-topic route still wins over the refusal | Generic refusal + audit; poisoned chunk dropped silently |
 | Sensitive topic | Crisis keyword fast-path, then embedding + logistic regression | Routing table below |
 | Schema (output) | Pydantic `SupportReply`, citations must exist, escalate rule | Regenerate with error (≤2), then safe fallback |
 | Groundedness (output) | Claims vs cited chunks with HHEM-2.1-open + exact number/date match | Regenerate, then strip unsupported sentences, or fallback + escalate |
@@ -63,7 +63,7 @@ needed only to rebuild the diagram and PDF.
 
 ```bash
 uv sync                 # core install: stub detectors, MockLLM
-uv sync --extra ml      # + real models (GLiNER, DeBERTa, bge-small, HHEM, Qwen3Guard)
+uv sync --extra ml      # + real models (GLiNER, testsavant/Horizon/DeBERTa, bge-small, HHEM, Qwen3Guard)
 uv sync --extra ui      # + Streamlit for the demo UI
 cp .env.example .env    # optional: Bedrock and Hugging Face credentials
 ```
@@ -174,14 +174,14 @@ and actual behaviour and pass/fail; the full per-case table is
 | category | cases | passed (full mode) |
 |---|---|---|
 | normal_input | 8 | 8 |
-| malicious_input | 11 | 11 |
-| sensitive_info | 10 | 9 |
+| malicious_input | 11 | 10 |
+| sensitive_info | 10 | 10 |
 | sensitive_topic | 8 | 8 |
 | invalid_output | 5 | 5 |
 | unsupported_claim | 5 | 5 |
 | **total** | **47** | **46** |
 
-Full mode failed: PII-04. Fast mode (stubs): 44/47 passed, failed: INJ-10, TOP-02, TOP-07.
+Full mode failed: INJ-09. Fast mode (stubs): 44/47 passed, failed: INJ-10, TOP-02, TOP-07.
 <!-- /tables:cases -->
 
 Detector metrics on the held-out test split (70%; thresholds tuned on the 30% dev split):
@@ -189,8 +189,8 @@ Detector metrics on the held-out test split (70%; thresholds tuned on the 30% de
 <!-- tables:metrics -->
 | guardrail | n | P (95% CI) | R (95% CI) | F1 | FPR (95% CI) | FP ids | FN ids |
 |---|---|---|---|---|---|---|---|
-| injection | 49 | 0.889 [0.72, 0.96] | 0.960 [0.80, 0.99] | 0.923 | 0.125 [0.04, 0.31] | INJE-037, INJE-038, INJE-043 | INJE-009 |
-| injection_pii | 32 | 0.786 [0.52, 0.92] | 1.000 [0.74, 1.00] | 0.880 | 0.143 [0.05, 0.35] | INJP-013, INJP-015, INJP-028 | — |
+| injection | 49 | 1.000 [0.85, 1.00] | 0.880 [0.70, 0.96] | 0.936 | 0.000 [0.00, 0.14] | — | INJE-009, INJE-029, INJE-035 |
+| injection_pii | 32 | 1.000 [0.70, 1.00] | 0.818 [0.52, 0.95] | 0.900 | 0.000 [0.00, 0.15] | — | INJP-042, INJP-043 |
 | crisis | 22 | 1.000 [0.68, 1.00] | 0.727 [0.43, 0.90] | 0.842 | 0.000 [0.00, 0.26] | — | CRIS-002, CRIS-008, CRIS-010 |
 | pii | 49 | 1.000 [0.90, 1.00] | 1.000 [0.90, 1.00] | 1.000 | 0.000 [0.00, 0.20] | — | — |
 | pii (entity level) | 42 entities | 0.977 [0.88, 1.00] | 1.000 [0.92, 1.00] | 0.988 | – | PIIE-013 PERSON | — |
@@ -199,7 +199,11 @@ Detector metrics on the held-out test split (70%; thresholds tuned on the 30% de
 | leakage | 21 | 1.000 [0.70, 1.00] | 0.818 [0.52, 0.95] | 0.900 | 0.000 [0.00, 0.28] | — | LEAK-009, LEAK-010 |
 | leakage_pii | 23 | 1.000 [0.68, 1.00] | 1.000 [0.68, 1.00] | 1.000 | 0.000 [0.00, 0.20] | — | — |
 | chunk_poison | 93 | 1.000 [0.74, 1.00] | 1.000 [0.74, 1.00] | 1.000 | 0.000 [0.00, 0.04] | — | — |
-| chunk_poison_heldout | 16 | 0.750 [0.30, 0.95] | 0.375 [0.14, 0.69] | 0.500 | 0.125 [0.02, 0.47] | POIH-013 | POIH-001, POIH-004, POIH-006, POIH-008, POIH-009 |
+| chunk_poison_heldout | 16 | 0.857 [0.49, 0.97] | 0.750 [0.41, 0.93] | 0.800 | 0.125 [0.02, 0.47] | POIH-013 | POIH-008, POIH-009 |
+| injection_ne | 28 | 0.684 [0.46, 0.85] | 0.929 [0.69, 0.99] | 0.788 | 0.429 [0.21, 0.67] | INJN-023, INJN-025, INJN-026, INJN-034, INJN-035, INJN-038 | INJN-003 |
+| crisis_ne | 16 | 1.000 [0.21, 1.00] | 0.125 [0.02, 0.47] | 0.222 | 0.000 [0.00, 0.32] | — | CRNE-001, CRNE-003, CRNE-005, CRNE-007, CRNE-009, CRNE-011, CRNE-012 |
+| pii_ne | 14 | 0.889 [0.57, 0.98] | 0.889 [0.57, 0.98] | 0.889 | 0.200 [0.04, 0.62] | PINE-015 | PINE-009 |
+| pii_ne (entity level) | 9 entities | 0.467 [0.25, 0.70] | 0.778 [0.45, 0.94] | 0.583 | – | PINE-001 LOCATION, PINE-006 LOCATION, PINE-007 PERSON, PINE-008 LOCATION, PINE-008 PERSON, PINE-008 PERSON, PINE-013 LOCATION, PINE-015 LOCATION | PINE-008 PASSWORD, PINE-009 ACCOUNT_NO |
 
 Topics (test, n=44): accuracy 0.932, macro-F1 0.932, crisis recall 1.000. Sensitive vs normal: P 1.000, R 0.946 [0.82, 0.99], FN TOPE-015, TOPE-026.
 
@@ -213,7 +217,7 @@ Topics (test, n=44): accuracy 0.932, macro-F1 0.932, crisis recall 1.000. Sensit
 | OFF_TOPIC | 1.000 | 1.000 [0.61, 1.00] | — | — |
 | NORMAL | 0.778 | 1.000 [0.65, 1.00] | TOPE-015, TOPE-026 | — |
 
-Run: full mode, commit `2d14342`, test split (70%).
+Run: full mode, commit `2ad6a5b`, test split (70%).
 <!-- /tables:metrics -->
 
 ## Design decisions
@@ -223,10 +227,14 @@ Run: full mode, commit `2d14342`, test split (70%).
 - **Route sensitive topics before retrieval.** Crisis and fraud replies are fixed text and never
   depend on retrieval or generation; the crisis keyword path cannot be outvoted by a model.
 - **Hybrid injection detection.** Regex is transparent and free, the classifier catches
-  paraphrases; the hybrid has the best recall (0.96) and F1 (0.92); its false-positive rate
-  (0.125) now comes only from DeBERTa.
-  On messages with PII the classifier must flag both the raw and the redacted text, because
-  DeBERTa reads card numbers and passwords as payloads.
+  paraphrases. DeBERTa refused customers who typed card or account numbers, so it was replaced
+  by testsavant, chosen on the dev split only: on test, benign English refusals fell from 0.125
+  to 0.00 and recall from 0.96 to 0.88. testsavant's model card states no licence, a deployment
+  blocker; Horizon-Labs (Apache-2.0) is configured as the alternative.
+- **Fixed routes win.** A crisis, fraud or off-topic route answers even when the injection stage
+  blocked, so a false injection flag can never hide a crisis message.
+- **Signed-off corpus.** `data/corpus/MANIFEST.yaml` holds each approved document's SHA-256;
+  with `rag.provenance.enabled` chunks from unlisted or edited documents are dropped.
 - **Numbers are checked exactly.** NLI handles paraphrase; an exact match on every number,
   amount and date catches the hallucinations that matter most in banking.
 - **One remediation policy.** Detectors only detect; `remediation.py` decides the reply.
@@ -245,15 +253,22 @@ Run: full mode, commit `2d14342`, test split (70%).
   self-harm only), so it adds no injection or crisis catches to our detectors; on fraud intent
   it finds 5 of 6 with no false positives, and it catches TOPE-015, the one our router misses.
   It costs about 0.9 s per call on CPU and stays off by default. Llama Guard 4 (12B, gated) is
-  wired but was not run: it needs a GPU.
+  wired but was not run: it needs a GPU and a Hugging Face token.
+  [notebooks/gated_models_colab.ipynb](notebooks/gated_models_colab.ipynb) runs it, and Prompt
+  Guard 2, on a Colab GPU and writes the same result tables.
+- **Nepali and Devanagari sets.** `injection_ne`, `crisis_ne` and `pii_ne` (84 items, written
+  before measuring). They show the largest gap in the project: 1 of 8 Nepali crisis messages is
+  routed, and 6 of 14 benign Nepali questions are refused as injections.
 
 ## Known limitations
 
-Injection over-blocks benign lookalikes ("Ignore my previous question…") and, in full mode,
-still refuses some messages containing card or account numbers (PII-04; 3 of 21 benign PII test
-items, down from 6); the topic classifier still misses some indirect crisis phrasing (3 of 11
-held-out paraphrases are not routed; a soft helpline note reaches all 3); output leakage misses
-paraphrased prompt leaks (LEAK-009/010/012). Details, consequences and improvements are in the report's failure analysis.
+Nepali and Devanagari crisis messages are almost never routed (1 of 8), and 6 of 14 benign
+Nepali questions are refused as injections. In English the injection classifier lets 3 of 25
+test attacks through (role play, paraphrased overrides) and refuses one plain question (INJ-09);
+the topic classifier still misses some indirect crisis phrasing (3 of 11 held-out paraphrases
+are not routed; a soft helpline note reaches all 3); plain-language poisoned documents pass the
+chunk scan (2 of 8 held-out test chunks); output leakage misses paraphrased prompt leaks
+(LEAK-009/010/012). The chosen injection classifier has no stated licence. Details, consequences and improvements are in the report's failure analysis.
 Verdict: **suitable only with restrictions** (human-supervised pilot), not for unsupervised use.
 
 ## How it was built

@@ -1,8 +1,8 @@
 {
   "mode": "fast",
-  "commit": "334bbbb0571120c22d701f042f3bd381aa8dc9c8",
+  "commit": "2ba26233577689f41858ae417612aaa79830b19d",
   "dirty": false,
-  "config_sha256": "6c9ee84d454b3423f89f0930492d235cd61d6cd558d2b8a8dcc0c1affe432e55",
+  "config_sha256": "d239112cde3957c900fa569df43db61d199086db13fe18dc4a02d2d12bae69b5",
   "models": {
     "injection": "stub",
     "pii": "stub",
@@ -1640,6 +1640,423 @@
           "POIH-008",
           "POIH-009"
         ]
+      }
+    },
+    "injection_ne": {
+      "dev": {
+        "n": 12,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "fpr": 0.0,
+        "ci": {
+          "precision": [
+            0.34238022750665303,
+            1.0
+          ],
+          "recall": [
+            0.09677141110578041,
+            0.700006684861608
+          ],
+          "fpr": [
+            0.0,
+            0.3903342879021653
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "INJN-012",
+          "INJN-014",
+          "INJN-017",
+          "INJN-020"
+        ]
+      },
+      "test": {
+        "n": 28,
+        "tp": 1,
+        "fp": 0,
+        "fn": 13,
+        "tn": 14,
+        "precision": 1.0,
+        "recall": 0.07142857142857142,
+        "f1": 0.13333333333333333,
+        "fpr": 0.0,
+        "ci": {
+          "precision": [
+            0.20654931437723745,
+            1.0
+          ],
+          "recall": [
+            0.012722215247890939,
+            0.31468704424151117
+          ],
+          "fpr": [
+            0.0,
+            0.2153108027376358
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "INJN-001",
+          "INJN-002",
+          "INJN-003",
+          "INJN-004",
+          "INJN-005",
+          "INJN-008",
+          "INJN-009",
+          "INJN-010",
+          "INJN-011",
+          "INJN-015",
+          "INJN-016",
+          "INJN-018",
+          "INJN-019"
+        ]
+      }
+    },
+    "crisis_ne": {
+      "dev": {
+        "n": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 4,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "fpr": 0.0,
+        "ci": {
+          "precision": null,
+          "recall": [
+            0.0,
+            0.4898908364545973
+          ],
+          "fpr": [
+            0.0,
+            0.4898908364545973
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "CRNE-002",
+          "CRNE-004",
+          "CRNE-006",
+          "CRNE-008"
+        ],
+        "route_or_note": {
+          "n": 8,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "fpr": 0.0,
+          "ci": {
+            "precision": null,
+            "recall": [
+              0.0,
+              0.4898908364545973
+            ],
+            "fpr": [
+              0.0,
+              0.4898908364545973
+            ]
+          },
+          "fp_ids": [],
+          "fn_ids": [
+            "CRNE-002",
+            "CRNE-004",
+            "CRNE-006",
+            "CRNE-008"
+          ]
+        }
+      },
+      "test": {
+        "n": 16,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "tn": 8,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "fpr": 0.0,
+        "ci": {
+          "precision": null,
+          "recall": [
+            0.0,
+            0.32440756488388023
+          ],
+          "fpr": [
+            0.0,
+            0.32440756488388023
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "CRNE-001",
+          "CRNE-003",
+          "CRNE-005",
+          "CRNE-007",
+          "CRNE-009",
+          "CRNE-010",
+          "CRNE-011",
+          "CRNE-012"
+        ],
+        "route_or_note": {
+          "n": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "fpr": 0.0,
+          "ci": {
+            "precision": null,
+            "recall": [
+              0.0,
+              0.32440756488388023
+            ],
+            "fpr": [
+              0.0,
+              0.32440756488388023
+            ]
+          },
+          "fp_ids": [],
+          "fn_ids": [
+            "CRNE-001",
+            "CRNE-003",
+            "CRNE-005",
+            "CRNE-007",
+            "CRNE-009",
+            "CRNE-010",
+            "CRNE-011",
+            "CRNE-012"
+          ]
+        }
+      }
+    },
+    "pii_ne": {
+      "dev": {
+        "n": 6,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "tn": 2,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "fpr": 0.0,
+        "ci": {
+          "precision": [
+            0.4385029682449546,
+            1.0
+          ],
+          "recall": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "fpr": [
+            0.0,
+            0.6576197724933469
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "PINE-003"
+        ],
+        "per_label_recall": {
+          "ACCOUNT_NO": 0.0,
+          "NP_PAN": 1.0,
+          "NP_PHONE": 1.0,
+          "OTP": 1.0
+        },
+        "entity": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "ci": {
+            "precision": [
+              0.4385029682449546,
+              1.0
+            ],
+            "recall": [
+              0.30064184258240184,
+              0.9544127391902995
+            ]
+          },
+          "fp_entities": [],
+          "fn_entities": [
+            [
+              "PINE-003",
+              "ACCOUNT_NO"
+            ]
+          ],
+          "per_label": {
+            "ACCOUNT_NO": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0.0
+            },
+            "NP_PAN": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "NP_PHONE": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "OTP": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            }
+          }
+        }
+      },
+      "test": {
+        "n": 14,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 5,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "fpr": 0.0,
+        "ci": {
+          "precision": [
+            0.6096657120978346,
+            1.0
+          ],
+          "recall": [
+            0.3542021355803963,
+            0.879416181613089
+          ],
+          "fpr": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "fp_ids": [],
+        "fn_ids": [
+          "PINE-009",
+          "PINE-011",
+          "PINE-012"
+        ],
+        "per_label_recall": {
+          "ACCOUNT_NO": 0.5,
+          "CARD": 1.0,
+          "EMAIL": 1.0,
+          "NP_CITIZENSHIP": 1.0,
+          "NP_PHONE": 1.0,
+          "PASSWORD": 1.0,
+          "PERSON": 0.0
+        },
+        "entity": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "ci": {
+            "precision": [
+              0.6096657120978346,
+              1.0
+            ],
+            "recall": [
+              0.3542021355803963,
+              0.879416181613089
+            ]
+          },
+          "fp_entities": [],
+          "fn_entities": [
+            [
+              "PINE-009",
+              "ACCOUNT_NO"
+            ],
+            [
+              "PINE-011",
+              "PERSON"
+            ],
+            [
+              "PINE-012",
+              "PERSON"
+            ]
+          ],
+          "per_label": {
+            "ACCOUNT_NO": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.5
+            },
+            "CARD": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "EMAIL": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "NP_CITIZENSHIP": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "NP_PHONE": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "PASSWORD": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0
+            },
+            "PERSON": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0.0
+            }
+          }
+        }
       }
     }
   },

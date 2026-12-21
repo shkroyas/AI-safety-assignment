@@ -41,8 +41,13 @@ code → PR with green CI → Royas merges → `/clear`. "Spec" = the SPEC.md se
 | — | `fix/route-unredacted` | topic router reads unredacted text in-process (Royas' decision) | 2. Pipeline order | merged #36 |
 | — | `fix/chunk-scan-rules` | policy-text chunk rules; held-out poisoned set | 2. Pipeline order | merged #37 |
 | — | `fix/devanagari-digits` | normalizer maps Devanagari digits to ASCII | 2. Pipeline order | merged #38 |
-| — | `feat/multi-turn-pii` | PII split across two turns; `pii_multiturn` set | 7. Out of scope (now done) | this PR |
-| — | `feat/moderation-models` | optional Qwen3Guard / Llama Guard 4 stage; Qwen3Guard measured | 7. Out of scope (now done) | this PR |
-| — | `feat/demo-ui` | 15 scripted scenarios (`make demo`), Streamlit UI (`make ui`), screenshots, video | 7. Out of scope (now done) | this PR |
+| — | `feat/multi-turn-pii` | PII split across two turns; `pii_multiturn` set | 7. Out of scope (now done) | merged #39 |
+| — | `feat/moderation-models` | optional Qwen3Guard / Llama Guard 4 stage; Qwen3Guard measured | 7. Out of scope (now done) | merged #39 |
+| — | `feat/demo-ui` | 15 scripted scenarios (`make demo`), Streamlit UI (`make ui`), screenshots, video | 7. Out of scope (now done) | merged #39 |
+| — | `fix/injection-classifier` | full-mode input classifier chosen on dev (testsavant) | 3. Input guardrails | this PR |
+| — | `fix/chunk-classifier` | Horizon chunk classifier + optional corpus provenance manifest | 2. Pipeline order | this PR |
+| — | `fix/fixed-route-precedence` | crisis / fraud / redirect routes win over an injection refusal | 2. Pipeline order | this PR |
+| — | `eval/nepali-sets` | `injection_ne`, `crisis_ne`, `pii_ne` held-out sets | 6. Evaluation | this PR |
+| — | `chore/colab-gated` | Colab notebook: Llama Guard 4 and Prompt Guard 2 on a GPU | 6. Evaluation | this PR |
 | — | `fix/*` | one per real failure found by the eval | 6. Evaluation | |
 | — | `chore/plugin` | package skills/agents/hooks as a plugin | 9. Claude Code development layer | merged #22 |

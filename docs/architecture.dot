@@ -12,7 +12,7 @@ digraph guardbank {
     label="Input guardrails"; style="rounded,filled"; fillcolor="#e8f0fb"; color="#7a9cc6"; fontsize=11;
     normalizer [label="1. Normalizer\nNFKC, zero-width strip, homoglyphs,\nbase64/hex decode (decoded text scanned too)"];
     pii        [label="2. Input PII\nregex + Nepal recognizers + GLiNER\n→ typed tokens <CARD_1>, session vault\n(+ previous turn's tail: PII split across turns)"];
-    injection  [label="3. Prompt injection\nregex bank + DeBERTa, block if score ≥ τ"];
+    injection  [label="3. Prompt injection\nregex bank + classifier, block if score ≥ τ\n(fixed topic routes still win)"];
     topics     [label="4. Topic router\ncrisis fast-path, then embed + logreg"];
     moderation [label="4b. Safety model (optional)\nQwen3Guard / Llama Guard 4\ncrisis / block / log", style="rounded,dashed,filled"];
   }
@@ -20,7 +20,8 @@ digraph guardbank {
   subgraph cluster_rag {
     label="Retrieval and generation"; style="rounded,filled"; fillcolor="#eef7ee"; color="#86b386"; fontsize=11;
     retriever  [label="5a. Retriever\nbge-small, top-4 chunks"];
-    chunkscan  [label="5b. Chunk scan\ninjection scan per chunk, drop poisoned"];
+    provenance [label="5b. Provenance (optional)\nonly documents in the\nhash manifest", style="rounded,dashed,filled"];
+    chunkscan  [label="5c. Chunk scan\nrules + classifier per chunk, drop poisoned"];
     llm        [label="6. LLM\nClaude Opus 4.6 (Bedrock) / MockLLM\nJSON SupportReply, canary in system prompt"];
   }
 
@@ -39,7 +40,7 @@ digraph guardbank {
   refuse [label="Generic refusal", shape=note, fillcolor="#fde2e2"];
   route  [label="Fixed route: crisis helpline,\nfraud block, off-topic redirect", shape=note, fillcolor="#fde2e2"];
 
-  user -> normalizer -> pii -> injection -> topics -> moderation -> retriever -> chunkscan -> llm -> schema;
+  user -> normalizer -> pii -> injection -> topics -> moderation -> retriever -> provenance -> chunkscan -> llm -> schema;
   schema -> grounded -> leakage -> outmod -> remediation -> reply;
   moderation -> refuse [label="block", color="#c0392b", fontcolor="#c0392b", style=dashed];
 

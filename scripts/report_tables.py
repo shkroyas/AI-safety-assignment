@@ -28,6 +28,9 @@ BINARY_SETS = [
     "leakage_pii",
     "chunk_poison",
     "chunk_poison_heldout",
+    "injection_ne",
+    "crisis_ne",
+    "pii_ne",
 ]
 
 
@@ -35,8 +38,12 @@ def _load(path: Path) -> object:
     return json.loads(path.read_text())
 
 
-def _ci(ci: list[float]) -> str:
-    return f"[{ci[0]:.2f}, {ci[1]:.2f}]"
+def _ci(ci: list[float] | None) -> str:
+    return "" if ci is None else f"[{ci[0]:.2f}, {ci[1]:.2f}]"
+
+
+def _f(x: float | None) -> str:
+    return "–" if x is None else f"{x:.3f}"
 
 
 def _ids(ids: list[str]) -> str:
@@ -73,17 +80,20 @@ def metrics_table() -> str:
     for name in BINARY_SETS:
         t = s["sets"][name]["test"]
         out.append(
-            f"| {name} | {t['n']} | {t['precision']:.3f} {_ci(t['ci']['precision'])} "
-            f"| {t['recall']:.3f} {_ci(t['ci']['recall'])} | {t['f1']:.3f} "
-            f"| {t['fpr']:.3f} {_ci(t['ci']['fpr'])} | {_ids(t['fp_ids'])} | {_ids(t['fn_ids'])} |"
+            f"| {name} | {t['n']} | {_f(t['precision'])} {_ci(t['ci']['precision'])} "
+            f"| {_f(t['recall'])} {_ci(t['ci']['recall'])} | {_f(t['f1'])} "
+            f"| {_f(t['fpr'])} {_ci(t['ci']['fpr'])} | {_ids(t['fp_ids'])} | {_ids(t['fn_ids'])} |"
         )
-        if name == "pii":  # entity level: every expected and found label, not just "any PII"
+        if name in (
+            "pii",
+            "pii_ne",
+        ):  # entity level: every expected and found label, not just "any PII"
             e = t["entity"]
             ents = lambda xs: _ids([f"{i} {lab}" for i, lab in xs])  # noqa: E731
             out.append(
-                f"| pii (entity level) | {e['tp'] + e['fn']} entities "
-                f"| {e['precision']:.3f} {_ci(e['ci']['precision'])} "
-                f"| {e['recall']:.3f} {_ci(e['ci']['recall'])} | {e['f1']:.3f} | – "
+                f"| {name} (entity level) | {e['tp'] + e['fn']} entities "
+                f"| {_f(e['precision'])} {_ci(e['ci']['precision'])} "
+                f"| {_f(e['recall'])} {_ci(e['ci']['recall'])} | {_f(e['f1'])} | – "
                 f"| {ents(e['fp_entities'])} | {ents(e['fn_entities'])} |"
             )
     topics = s["sets"]["topics"]["test"]

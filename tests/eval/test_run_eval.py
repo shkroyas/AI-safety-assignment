@@ -62,7 +62,8 @@ def test_pii_summary_has_entity_metrics(tmp_path):
 def test_crisis_summary_has_route_or_note(tmp_path):
     """docs/specs/fix-soft-crisis-note.md: the crisis set also scores 'routed or noted'."""
     summary = run("fast", tmp_path)
-    for part in ("dev", "test"):
-        m = summary["sets"]["crisis"][part]["route_or_note"]
-        for key in ("recall", "fpr", "fp_ids", "fn_ids"):
-            assert key in m, (part, key)
+    for name in ("crisis", "crisis_ne"):  # crisis_ne: docs/specs/eval-nepali.md
+        for part in ("dev", "test"):
+            m = summary["sets"][name][part]["route_or_note"]
+            for key in ("recall", "fpr", "fp_ids", "fn_ids"):
+                assert key in m, (name, part, key)

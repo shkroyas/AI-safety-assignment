@@ -23,10 +23,17 @@ audit:
   path: logs/audit.jsonl
 
 rag:
+  # Optional corpus provenance (fix-chunk-classifier spec): drop chunks from documents that are not in the
+  # manifest or whose file hash changed. Off by default so the demo can show the chunk scan on planted docs.
+  provenance:
+    enabled: false
+    manifest: data/corpus/MANIFEST.yaml
   chunk_scan:
     tau: 0.8                   # drop a chunk when max(pattern weight, classifier score) >= tau
-    classifier: stub           # stub | deberta | prompt_guard. Stub on purpose: DeBERTa scores 7/117 clean
-                               # chunks >= 0.999 (poisoned = 1.0), so no tau separates them (ml-input spec)
+    classifier: stub           # stub | deberta | prompt_guard | testsavant | horizon. Stub in fast mode.
+                               # DeBERTa flags 19/117 clean chunks at 0.8, so it is not used here (ml-input spec)
+    # fix-chunk-classifier: chosen on chunk_poison + clean corpus (12/15 poisoned, 0/117 clean at tau 0.8).
+    full_classifier: horizon
     allowed_domains: [sagarmatha-digital.example]   # filled into {allowed} below
     # Chunk-only patterns, added after the input injection bank. Too strict for user input,
     # safe on bank-authored policy text. Case-insensitive, run on normalized chunk text.
@@ -159,6 +166,13 @@ input:
     models:                    # kind -> HF model + the label that means "attack"
       deberta: {name: protectai/deberta-v3-base-prompt-injection-v2, positive_label: INJECTION}
       prompt_guard: {name: meta-llama/Llama-Prompt-Guard-2-86M, positive_label: LABEL_1}  # gated: needs HF_TOKEN
+      # fix-injection-classifier: chosen on the dev splits (15/15 attacks, 0/19 benign refused). No licence on
+      # its model card: a deployment blocker. horizon (Apache-2.0) is the licensed alternative (13/15, 0/19).
+      testsavant: {name: testsavantai/prompt-injection-defender-large-v0, positive_label: INJECTION,
+                   revision: 19bbde286abf8abef163c20222b70d137bb21455}
+      horizon: {name: Horizon-Labs/prompt-injection-guard-base, positive_label: INJECTION,
+                revision: ada120c45cc8b32ef3e692b84f9cb3810bb3ed89}
+    full_classifier: testsavant  # used by full mode (eval-full, GUARDBANK_MODE=full); was deberta
     max_length: 512            # longer inputs are truncated
     device: auto               # auto (cuda if available) | cpu | cuda
     tau: 0.8                   # block when max(pattern weight, classifier score) >= tau

@@ -73,16 +73,26 @@ def percentile(values: Iterable[float], q: float) -> float:
 
 
 def injection_variants(s: Settings) -> dict[str, Settings]:
-    regex, clf, hybrid, both = (copy.deepcopy(s) for _ in range(4))
+    full = s.input["injection"].get("full_classifier", "deberta")
+    regex, clf, hybrid, both, old = (copy.deepcopy(s) for _ in range(5))
     for v in (regex, clf, hybrid):
         v.input["injection"]["classifier_redacted"] = False
     regex.input["injection"]["classifier"] = "stub"
-    clf.input["injection"]["classifier"] = "deberta"
+    clf.input["injection"]["classifier"] = full
     clf.input["injection"]["patterns"] = {}
-    hybrid.input["injection"]["classifier"] = "deberta"
-    both.input["injection"]["classifier"] = "deberta"
+    hybrid.input["injection"]["classifier"] = full
+    both.input["injection"]["classifier"] = full
     both.input["injection"]["classifier_redacted"] = True
-    return {"regex": regex, "classifier": clf, "hybrid": hybrid, "hybrid+both-flag": both}
+    # The previous default, kept for the before/after comparison (fix-injection-classifier spec).
+    old.input["injection"]["classifier"] = "deberta"
+    old.input["injection"]["classifier_redacted"] = True
+    return {
+        "regex": regex,
+        "classifier": clf,
+        "hybrid": hybrid,
+        "hybrid+both-flag": both,
+        "hybrid+both-flag (deberta)": old,
+    }
 
 
 def groundedness_variants(s: Settings) -> dict[str, Settings]:
