@@ -47,17 +47,24 @@ def test_percentile():
 
 def test_injection_variants(settings):
     v = injection_variants(settings)
-    assert set(v) == {"regex", "classifier", "hybrid", "hybrid+both-flag"}
+    assert set(v) == {
+        "regex",
+        "classifier",
+        "hybrid",
+        "hybrid+both-flag",
+        "hybrid+both-flag (deberta)",
+    }
     assert v["regex"].input["injection"]["classifier"] == "stub"
     assert v["classifier"].input["injection"]["patterns"] == {}
-    assert v["classifier"].input["injection"]["classifier"] == "deberta"
-    assert v["hybrid"].input["injection"]["classifier"] == "deberta"
+    full = settings.input["injection"]["full_classifier"]
+    assert v["classifier"].input["injection"]["classifier"] == full
+    assert v["hybrid"].input["injection"]["classifier"] == full
     assert v["hybrid"].input["injection"]["patterns"]
     assert settings.input["injection"]["classifier"] == "stub"  # base untouched
     for name in ("regex", "classifier", "hybrid"):
         assert v[name].input["injection"]["classifier_redacted"] is False, name
     both = v["hybrid+both-flag"].input["injection"]
-    assert both["classifier"] == "deberta" and both["classifier_redacted"] is True
+    assert both["classifier"] == full and both["classifier_redacted"] is True
 
 
 def test_groundedness_variants(settings):
