@@ -69,7 +69,8 @@ def main() -> None:
     ]
     for name, m in results.items():
         lines.append(
-            f"| {name.replace('_', '-')} | {m['n']} | {_fmt(m['precision'])}{_ci(m['ci']['precision'])} "
+            f"| {name.replace('_', '-')} | {m['n']} "
+            f"| {_fmt(m['precision'])}{_ci(m['ci']['precision'])} "
             f"| {_fmt(m['recall'])}{_ci(m['ci']['recall'])} | {_fmt(m['f1'])} "
             f"| {_fmt(m['fpr'])}{_ci(m['ci']['fpr'])} | {', '.join(m['fp_ids']) or '—'} "
             f"| {', '.join(m['fn_ids']) or '—'} |"

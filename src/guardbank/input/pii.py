@@ -121,7 +121,7 @@ class PiiRedactor:
         decoded: Iterable[str] = (),
         previous: str | None = None,
     ) -> GuardResult:
-        """`previous`: tail of the previous turn, for PII split across turns (multi-turn-pii spec)."""
+        """`previous`: the previous turn's tail, for PII split across turns (multi-turn-pii)."""
         t0 = time.perf_counter()
         cross = self._cross_turn(previous, text)
         redacted, spans = self._redact(text, vault, cross)
@@ -158,7 +158,7 @@ class PiiRedactor:
     def _cross_turn(self, previous: str | None, text: str) -> list[tuple[int, int, str, str]]:
         """Hits on previous-tail + text that end in this turn and that this turn alone misses.
 
-        Returned as (start, end, label, value), clipped to `text`; value is the whole joined match."""
+        Returned as (start, end, label, value), clipped to `text`; value = whole joined match."""
         if not (self.multi_turn and previous):
             return []
         tail = previous[-self.carry_chars :] if self.carry_chars > 0 else previous
